@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yes KRP Trading - Реальные акции и инвестиции</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #131a2a;
+            --bg-tertiary: #1c2538;
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --accent: #4c6fff;
+            --accent-gradient: linear-gradient(135deg, #4c6fff, #8a2be2);
+            --positive: #48bb78;
+            --negative: #f56565;
+            --coin: #ffd700;
+            --apple: #ff6b6b;
+            --bear: #f8b500;
+            --border: #2d3748;
+            --card-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            --glow: 0 0 15px rgba(76, 111, 255, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            padding: 16px;
+            max-width: 100%;
+            overflow-x: hidden;
+            padding-bottom: 80px;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        .background-balls {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .ball {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.3;
+            filter: blur(40px);
+        }
+
+        .ball-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent);
+            top: -150px;
+            left: -150px;
+            animation: float 25s infinite ease-in-out;
+        }
+
+        .ball-2 {
+            width: 500px;
+            height: 500px;
+            background: #8a2be2;
+            bottom: -250px;
+            right: -250px;
+            animation: float 30s infinite ease-in-out reverse;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(20px, 40px) rotate(5deg);
+            }
+            50% {
+                transform: translate(0, 80px) rotate(0deg);
+            }
+            75% {
+                transform: translate(-20px, 40px) rotate(-5deg);
+            }
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+        }
+
+        .currency-display {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .currency-item {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 16px;
+            flex: 1;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .currency-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--glow);
+        }
+
+        .currency-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .coin { color: var(--coin); }
+        .apple { color: var(--apple); }
+        .bear { color: var(--bear); }
+
+        .currency-amount {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .tap-area {
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            min-height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .exchange-building {
+            font-size: 120px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            user-select: none;
+            padding: 20px;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+        }
+
+        .exchange-building:active {
+            transform: scale(0.92);
+        }
+
+        .tap-text {
+            position: absolute;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 1.2s forwards;
+            opacity: 0;
+            font-size: 20px;
+            z-index: 10;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 6px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .tab {
+            padding: 12px 16px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.3s;
+            border-radius: 12px;
+            white-space: nowrap;
+            font-size: 14px;
+            margin: 0 2px;
+            flex: 1;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            opacity: 1;
+            background: var(--accent-gradient);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(76, 111, 255, 0.3);
+        }
+
+        .upgrades-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .upgrade-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .upgrade-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--glow);
+        }
+
+        .upgrade-card:active {
+            transform: scale(0.98);
+        }
+
+        .upgrade-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .upgrade-icon {
+            font-size: 28px;
+            margin-right: 12px;
+        }
+
+        .upgrade-title {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .upgrade-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .upgrade-cost {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .cost-item {
+            display: flex;
+            align-items: center;
+            padding: 6px 10px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .cost-amount {
+            margin-left: 5px;
+            font-weight: 600;
+        }
+
+        .tasks-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .task-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            position: relative;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .task-progress {
+            height: 8px;
+            background-color: var(--bg-tertiary);
+            border-radius: 8px;
+            margin: 12px 0;
+            overflow: hidden;
+        }
+
+        .task-progress-bar {
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 8px;
+            transition: width 0.5s;
+            box-shadow: var(--glow);
+        }
+
+        .task-reward {
+            display: flex;
+            align-items: center;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .task-claim-btn {
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: all 0.3s;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(76, 111, 255, 0.3);
+        }
+
+        .task-claim-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(76, 111, 255, 0.4);
+        }
+
+        .task-claim-btn:active {
+            transform: scale(0.98);
+        }
+
+        .task-claim-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin: 24px 0 16px;
+            color: var(--text-primary);
+            font-weight: 700;
+            position: relative;
+            padding-left: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 20px;
+            width: 5px;
+            background: var(--accent-gradient);
+            border-radius: 10px;
+        }
+
+        .back-button {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: var(--accent);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .back-button svg {
+            margin-right: 8px;
+        }
+
+        .loader {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .loader-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--bg-tertiary);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px;
+            border-top: 1px solid var(--border);
+            z-index: 1000;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 6px 12px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.3s;
+            min-width: 60px;
+            border-radius: 12px;
+        }
+
+        .nav-item.active {
+            opacity: 1;
+            background: var(--accent-gradient);
+            box-shadow: 0 4px 10px rgba(76, 111, 255, 0.3);
+        }
+
+        .nav-icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 12px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .bear-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .bear-display {
+            font-size: 120px;
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+        }
+
+        .bear-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .bear-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .bear-name:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .bear-age {
+            color: var(--text-secondary);
+        }
+
+        .bear-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+            width: 100%;
+        }
+
+        .stat-item {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .bear-shop {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .shop-item {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .shop-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--glow);
+        }
+
+        .shop-item:active {
+            transform: scale(0.98);
+        }
+
+        .shop-item-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .shop-item-cost {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        @keyframes bearHappy {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .bear-happy {
+            animation: bearHappy 1s ease-in-out;
+        }
+
+        @keyframes bearEat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .bear-eating {
+            animation: bearEat 0.5s ease-in-out;
+        }
+
+        .friends-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .referral-section {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .referral-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .referral-description {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .referral-link-container {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .referral-link {
+            flex: 1;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            padding: 14px;
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .copy-btn {
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            opacity: 0.9;
+        }
+
+        .referral-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: var(--bg-tertiary);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .stat-value-large {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .friends-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .friend-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .friend-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 16px;
+            font-weight: bold;
+        }
+
+        .friend-info {
+            flex: 1;
+        }
+
+        .friend-name {
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .friend-status {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .friend-progress {
+            height: 8px;
+            background-color: var(--bg-tertiary);
+            border-radius: 8px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .friend-progress-bar {
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 8px;
+        }
+
+        .stocks-grid {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stock-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .stock-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--glow);
+        }
+
+        .stock-card:active {
+            transform: scale(0.98);
+        }
+
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .stock-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .stock-price {
+            font-weight: bold;
+        }
+
+        .stock-change {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .positive-change {
+            color: var(--positive);
+        }
+
+        .negative-change {
+            color: var(--negative);
+        }
+
+        .stock-chart {
+            height: 60px;
+            margin-top: 12px;
+        }
+
+        .portfolio-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .portfolio-item {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .portfolio-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .portfolio-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .user-stocks-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .user-stock-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .user-stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .user-stock-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+
+        .user-stock-quantity, .user-stock-value {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 24px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s;
+            border: 1px solid var(--border);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 14px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(76, 111, 255, 0.3);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-btn.primary {
+            background: var(--accent-gradient);
+            color: white;
+        }
+
+        .modal-btn.secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .modal-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            z-index: 3000;
+            opacity: 0;
+            transition: all 0.5s;
+            border-left: 4px solid var(--accent);
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 480px) {
+            .currency-display {
+                flex-direction: column;
+            }
+
+            .upgrades-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bear-shop {
+                grid-template-columns: 1fr;
+            }
+
+            .referral-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .portfolio-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+
+            .tab {
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+
+            .tap-area {
+                min-height: 240px;
+                padding: 30px 15px;
+            }
+
+            .exchange-building {
+                font-size: 100px;
+                padding: 15px;
+            }
+
+            .bear-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .bottom-nav {
+                padding: 10px;
+            }
+
+            .nav-item {
+                padding: 5px 8px;
+                min-width: 50px;
+            }
+
+            .nav-icon {
+                font-size: 18px;
+            }
+
+            .nav-label {
+                font-size: 10px;
+            }
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+            .upgrade-card, .shop-item, .task-claim-btn, .stock-card {
+                min-height: 44px;
+            }
+
+            .tab {
+                padding: 12px 14px;
+            }
+        }
+
+        .onboarding {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            z-index: 4000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .onboarding.hidden {
+            transform: translateY(-100%);
+        }
+
+        .onboarding-slide {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-width: 100%;
+        }
+
+        .onboarding-slide.active {
+            display: flex;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .onboarding-icon {
+            font-size: 100px;
+            margin-bottom: 40px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-30px); }
+            60% { transform: translateY(-15px); }
+        }
+
+        .onboarding-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 24px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+        }
+
+        .onboarding-text {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            color: var(--text-primary);
+            text-align: center;
+        }
+
+        .onboarding-nav {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .onboarding-dots {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            margin: 0 6px;
+            transition: all 0.3s;
+        }
+
+        .dot.active {
+            background: var(--accent);
+            transform: scale(1.2);
+        }
+
+        .onboarding-btn {
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(76, 111, 255, 0.3);
+        }
+
+        .onboarding-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(76, 111, 255, 0.4);
+        }
+
+        .onboarding-btn:active {
+            transform: scale(0.98);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s;
+        }
+
+        .offline-progress {
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .offline-progress-bar {
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        .offline-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .leaderboard {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .leaderboard-tabs {
+            display: flex;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 6px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 16px;
+        }
+
+        .leaderboard-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .leaderboard-tab.active {
+            background: var(--accent-gradient);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(76, 111, 255, 0.3);
+        }
+
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .leaderboard-item {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .leaderboard-rank {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 16px;
+        }
+
+        .leaderboard-user {
+            flex: 1;
+        }
+
+        .leaderboard-name {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .leaderboard-value {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .coop-section {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+
+        .coop-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .coop-description {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .coop-input-container {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .coop-input {
+            flex: 1;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            padding: 14px;
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .coop-btn {
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .coop-btn:hover {
+            opacity: 0.9;
+        }
+
+        .coop-status {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-top: 16px;
+        }
+
+        .coop-partner {
+            display: flex;
+            align-items: center;
+            margin-top: 16px;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+        }
+
+        .coop-partner-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-right: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .coop-partner-name {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Анимированный фон -->
+    <div class="background-balls">
+        <div class="ball ball-1"></div>
+        <div class="ball ball-2"></div>
+    </div>
+
+    <!-- Уведомления -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Модальное окно для акций -->
+    <div class="modal-overlay" id="stock-modal">
+        <div class="modal">
+            <div class="modal-title" id="stock-modal-title">Информация об акции</div>
+            <div id="stock-modal-content">
+                <!-- Контент будет заполняться динамически -->
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn secondary" id="stock-modal-close">Закрыть</button>
+                <button class="modal-btn primary" id="stock-modal-buy">Купить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для имени мишки -->
+    <div class="modal-overlay" id="bear-name-modal">
+        <div class="modal">
+            <div class="modal-title">Как назовёте своего мишку?</div>
+            <input type="text" class="modal-input" id="bear-name-input" placeholder="Введите имя" maxlength="20">
+            <div class="modal-buttons">
+                <button class="modal-btn secondary" id="modal-cancel">Отмена</button>
+                <button class="modal-btn primary" id="modal-save">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для ввода промокода -->
+    <div class="modal-overlay" id="promo-modal">
+        <div class="modal">
+            <div class="modal-title">Введите промокод друга</div>
+            <input type="text" class="modal-input" id="promo-input" placeholder="Промокод" maxlength="20">
+            <div class="modal-buttons">
+                <button class="modal-btn secondary" id="promo-cancel">Отмена</button>
+                <button class="modal-btn primary" id="promo-submit">Подтвердить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Заставка -->
+    <div id="onboarding" class="onboarding">
+        <div class="onboarding-slide active">
+            <div class="onboarding-icon">👋</div>
+            <div class="onboarding-title">Добро пожаловать в Yes KRP!</div>
+            <div class="onboarding-text">Привет! Добро пожаловать в Yes KRP! Сейчас я тебе расскажу подробный функционал бота.</div>
+        </div>
+
+        <div class="onboarding-slide">
+            <div class="onboarding-icon">🎮</div>
+            <div class="onboarding-title">Игровой процесс</div>
+            <div class="onboarding-text">Кнопка "играть" приводит тебя в тапалку, где можно получать награды и крутые аирдропы.</div>
+        </div>
+
+        <div class="onboarding-slide">
+            <div class="onboarding-icon">💰</div>
+            <div class="onboarding-title">Валюта</div>
+            <div class="onboarding-text">Монеты - это то, за что ты можешь покупать улучшения, участвовать в конкурсах и обменивать их. Яблоки - за них ты можешь кормить и растить мишку, яблоки ты получаешь за каждые 1.000 тапов, а также выполняя задания. Мишки - валюта за которую ты можешь получить реальные деньги при аирдропе. Заработать их сложно, но возможно.</div>
+        </div>
+
+        <div class="onboarding-slide">
+            <div class="onboarding-icon">🧸</div>
+            <div class="onboarding-title">Мой мишка</div>
+            <div class="onboarding-text">Ну и самое последнее это вкладка Мой мишка. В ней ты можешь выращивать мишку с другом, кормить его и одевать. Ну что ж, на этом хватит, удачи тебе в игре!</div>
+        </div>
+
+        <div class="onboarding-dots">
+            <div class="dot active"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+
+        <div class="onboarding-nav">
+            <button class="onboarding-btn" id="onboarding-prev" style="visibility: hidden;">Назад</button>
+            <button class="onboarding-btn" id="onboarding-next">Далее</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">Yes KRP Trading</div>
+            <div id="refresh-btn" style="cursor: pointer;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4C7.58 4 4.01 7.58 4.01 12C4.01 16.42 7.58 20 12 20C15.73 20 18.84 17.45 19.73 14H17.65C16.83 16.33 14.61 18 12 18C8.69 18 6 15.31 6 12C6 8.69 8.69 6 12 6C13.66 6 15.14 6.69 16.22 7.78L13 11H20V4L17.65 6.35Z" fill="white"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="currency-display">
+            <div class="currency-item">
+                <div class="currency-icon coin">💰</div>
+                <div class="currency-amount" id="balance">$0.00</div>
+            </div>
+            <div class="currency-item">
+                <div class="currency-icon coin">🪙</div>
+                <div class="currency-amount" id="coins-count">0</div>
+            </div>
+            <div class="currency-item">
+                <div class="currency-icon apple">🍎</div>
+                <div class="currency-amount" id="apples-count">0</div>
+            </div>
+            <div class="currency-item">
+                <div class="currency-icon bear">🧸</div>
+                <div class="currency-amount" id="bears-count">0</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="stocks">📈 Акции</div>
+            <div class="tab" data-tab="portfolio">💼 Портфель</div>
+            <div class="tab" data-tab="tap">🎮 Тапалка</div>
+            <div class="tab" data-tab="bear">🧸 Мой мишка</div>
+            <div class="tab" data-tab="leaderboard">🏆 Лидеры</div>
+            <div class="tab" data-tab="friends">👥 Друзья</div>
+        </div>
+
+        <!-- Вкладка акций -->
+        <div id="stocks-view">
+            <div class="section-title">Реальные акции</div>
+            <div class="stocks-grid" id="stocks-container">
+                <div class="loader">
+                    <div class="loader-spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка портфеля -->
+        <div id="portfolio-view" class="hidden">
+            <div class="section-title">Ваш портфель</div>
+            <div class="portfolio-stats">
+                <div class="portfolio-item">
+                    <div class="portfolio-label">Общий баланс</div>
+                    <div class="portfolio-value" id="total-balance">$0.00</div>
+                </div>
+                <div class="portfolio-item">
+                    <div class="portfolio-label">Стоимость портфеля</div>
+                    <div class="portfolio-value" id="portfolio-value">$0.00</div>
+                </div>
+            </div>
+            <div class="user-stocks-list" id="portfolio-container">
+                <!-- Портфель будет загружен здесь -->
+            </div>
+        </div>
+
+        <!-- Вкладка тапалки -->
+        <div id="tap-view" class="hidden">
+            <div class="tap-area">
+                <div class="exchange-building" id="exchange-building">🏦</div>
+            </div>
+
+            <div class="section-title">Статистика</div>
+            <div class="currency-item">
+                <div>Всего тапов: <span id="total-taps">0</span></div>
+                <div>Тапов в секунду: <span id="taps-per-second">0</span></div>
+                <div>Уровень биржи: <span id="exchange-level">1</span></div>
+            </div>
+
+            <div class="section-title">Улучшения</div>
+            <div class="upgrades-grid" id="upgrades-container">
+                <!-- Улучшения будут добавлены через JavaScript -->
+            </div>
+
+            <div class="section-title">Задания</div>
+            <div class="tasks-list" id="tasks-container">
+                <!-- Задания будут добавлены через JavaScript -->
+            </div>
+        </div>
+
+        <!-- Вкладка мишки -->
+        <div id="bear-view" class="hidden">
+            <div class="bear-container">
+                <div class="bear-display" id="bear-display">🧸</div>
+                <div class="bear-info">
+                    <div class="bear-name" id="bear-name">Назвать мишку</div>
+                    <div class="bear-age" id="bear-age">Возраст: 0 лет</div>
+                </div>
+
+                <div class="bear-stats">
+                    <div class="stat-item">
+                        <div>Сытость</div>
+                        <div class="stat-value" id="bear-hunger">100%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div>Счастье</div>
+                        <div class="stat-value" id="bear-happiness">100%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div>Здоровье</div>
+                        <div class="stat-value" id="bear-health">100%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div>Энергия</div>
+                        <div class="stat-value" id="bear-energy">100%</div>
+                    </div>
+                </div>
+
+                <div class="coop-section" id="coop-section">
+                    <div class="coop-title">Совместное выращивание</div>
+                    <div class="coop-description">
+                        Пригласите друга для совместного выращивания мишки. Введите промокод друга или поделитесь своим.
+                    </div>
+
+                    <div class="coop-input-container">
+                        <input type="text" class="coop-input" id="coop-input" placeholder="Введите промокод">
+                        <button class="coop-btn" id="coop-submit">Применить</button>
+                    </div>
+
+                    <div class="coop-status" id="coop-status">У вас нет партнера для совместного выращивания</div>
+                    <div class="coop-partner hidden" id="coop-partner">
+                        <div class="coop-partner-avatar" id="coop-partner-avatar">U</div>
+                        <div class="coop-partner-name" id="coop-partner-name">Пользователь</div>
+                    </div>
+
+                    <div class="coop-input-container">
+                        <input type="text" class="coop-input" id="my-promo-code" placeholder="Ваш промокод" readonly>
+                        <button class="coop-btn" id="copy-promo">Копировать</button>
+                    </div>
+                </div>
+
+                <div class="section-title">Магазин для мишки</div>
+                <div class="bear-shop" id="bear-shop">
+                    <!-- Товары будут добавлены через JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка лидеров -->
+        <div id="leaderboard-view" class="hidden">
+            <div class="section-title">Таблица лидеров</div>
+
+            <div class="leaderboard-tabs">
+                <div class="leaderboard-tab active" data-leaderboard="taps">По тапам</div>
+                <div class="leaderboard-tab" data-leaderboard="bears">По мишкам</div>
+            </div>
+
+            <div class="leaderboard-list" id="leaderboard-taps">
+                <!-- Лидеры по тапам будут добавлены через JavaScript -->
+                <div class="loader">
+                    <div class="loader-spinner"></div>
+                </div>
+            </div>
+
+            <div class="leaderboard-list hidden" id="leaderboard-bears">
+                <!-- Лидеры по мишкам будут добавлены через JavaScript -->
+                <div class="loader">
+                    <div class="loader-spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка друзей -->
+        <div id="friends-view" class="hidden">
+            <div class="friends-container">
+                <div class="referral-section">
+                    <div class="referral-title">Приглашайте друзей</div>
+                    <div class="referral-description">
+                        Приглашайте друзей по своей реферальной ссылке. Когда они достигнут 10,000 монет, вы получите награду - мишку!
+                    </div>
+
+                    <div class="referral-link-container">
+                        <div class="referral-link" id="referral-link">Загрузка...</div>
+                        <button class="copy-btn" id="copy-btn">Копировать</button>
+                    </div>
+
+                    <div class="referral-stats">
+                        <div class="stat-card">
+                            <div class="stat-value-large" id="invited-count">0</div>
+                            <div class="stat-label">Приглашено друзей</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value-large" id="rewarded-count">0</div>
+                            <div class="stat-label">Получено наград</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title">Ваши друзья</div>
+                <div class="friends-list" id="friends-list">
+                    <!-- Список друзей будет добавлен через JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Нижняя навигация -->
+    <div class="bottom-nav">
+        <div class="nav-item active" data-view="stocks">
+            <div class="nav-icon">📈</div>
+            <div class="nav-label">Акции</div>
+        </div>
+        <div class="nav-item" data-view="portfolio">
+            <div class="nav-icon">💼</div>
+            <div class="nav-label">Портфель</div>
+        </div>
+        <div class="nav-item" data-view="tap">
+            <div class="nav-icon">🎮</div>
+            <div class="nav-label">Играть</div>
+        </div>
+        <div class="nav-item" data-view="bear">
+            <div class="nav-icon">🧸</div>
+            <div class="nav-label">Мишка</div>
+        </div>
+        <div class="nav-item" data-view="friends">
+            <div class="nav-icon">👥</div>
+            <div class="nav-label">Друзья</div>
+        </div>
+    </div>
+
+    <script>
+        // API endpoints - используем порт из бота
+        const API_BASE = '/api';
+
+        // Глобальные переменные
+        let currentUser = null;
+        let tg = null;
+        let gameState = {};
+
+        // Инициализация приложения
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Инициализация Telegram WebApp
+            if (window.Telegram && window.Telegram.WebApp) {
+                tg = window.Telegram.WebApp;
+                tg.expand();
+                tg.enableClosingConfirmation();
+
+                // Получаем данные пользователя
+                const user = tg.initDataUnsafe?.user;
+                if (user) {
+                    currentUser = user;
+                    await loadUserData();
+                } else {
+                    // Режим демо (для тестирования)
+                    currentUser = { id: 12345, first_name: "Demo User" };
+                    await loadUserData();
+                }
+            } else {
+                // Режим демо (вне Telegram)
+                currentUser = { id: 12345, first_name: "Demo User" };
+                await loadUserData();
+            }
+
+            setupEventListeners();
+
+            // Проверяем, нужно ли показать заставку
+            if (localStorage.getItem('onboardingCompleted') !== 'true') {
+                showOnboarding();
+            } else {
+                document.getElementById('onboarding').classList.add('hidden');
+            }
+        });
+
+        // Загрузка данных пользователя
+        async function loadUserData() {
+            try {
+                const response = await fetch(`${API_BASE}/user/${currentUser.id}`);
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки данных пользователя');
+                }
+                const userData = await response.json();
+
+                // Сохраняем gameState для использования в тапалке
+                gameState = userData.game_data;
+
+                // Обновляем интерфейс
+                updateUserInterface(userData);
+
+                // Загружаем акции
+                await loadStocks();
+
+                // Загружаем портфель
+                await loadPortfolio(userData.portfolio);
+
+                // Загружаем таблицу лидеров
+                await loadLeaderboard();
+
+                // Загружаем реферальные данные
+                await loadReferralData();
+
+                // Обновляем отображение мишки
+                updateBearDisplay();
+
+                // Загружаем улучшения и задания
+                await loadUpgrades();
+                await loadTasks();
+
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                showNotification('Ошибка загрузки данных. Проверьте подключение.');
+            }
+        }
+
+        // Обновление интерфейса пользователя
+        function updateUserInterface(userData) {
+            // Баланс из бота
+            document.getElementById('balance').textContent = `$${userData.balance.toFixed(2)}`;
+            document.getElementById('total-balance').textContent = `$${userData.balance.toFixed(2)}`;
+
+            // Игровые данные
+            const game = userData.game_data;
+            document.getElementById('coins-count').textContent = game.coins;
+            document.getElementById('apples-count').textContent = game.apples;
+            document.getElementById('bears-count').textContent = game.bears;
+            document.getElementById('total-taps').textContent = game.total_taps;
+            document.getElementById('taps-per-second').textContent = game.taps_per_second;
+            document.getElementById('exchange-level').textContent = game.exchange_level;
+
+            // Рассчитываем общую стоимость портфеля
+            const portfolioValue = userData.portfolio.reduce((total, item) => {
+                return total + item.total_value;
+            }, 0);
+
+            document.getElementById('portfolio-value').textContent = `$${portfolioValue.toFixed(2)}`;
+            document.getElementById('total-balance').textContent = `$${(userData.balance + portfolioValue).toFixed(2)}`;
+        }
+
+        // Загрузка списка акций
+        async function loadStocks() {
+            try {
+                const response = await fetch(`${API_BASE}/stocks`);
+                const stocks = await response.json();
+                renderStocks(stocks);
+            } catch (error) {
+                console.error('Ошибка загрузки акций:', error);
+            }
+        }
+
+        // Отображение акций
+        function renderStocks(stocks) {
+            const container = document.getElementById('stocks-container');
+            container.innerHTML = '';
+
+            stocks.forEach(stock => {
+                const stockElement = document.createElement('div');
+                stockElement.className = 'stock-card';
+                stockElement.innerHTML = `
+                    <div class="stock-header">
+                        <div class="stock-name">${stock.name} (${stock.symbol})</div>
+                        <div class="stock-price">$${stock.price.toFixed(2)}</div>
+                    </div>
+                    <div class="stock-change ${stock.price_change_24h >= 0 ? 'positive-change' : 'negative-change'}">
+                        ${stock.price_change_24h >= 0 ? '📈' : '📉'} ${Math.abs(stock.price_change_24h).toFixed(2)}%
+                    </div>
+                    <div class="stock-chart">
+                        <canvas id="chart-${stock.symbol}" width="200" height="60"></canvas>
+                    </div>
+                `;
+
+                stockElement.addEventListener('click', () => showStockDetail(stock));
+                container.appendChild(stockElement);
+
+                // Загружаем график для акции
+                loadStockChart(stock.symbol);
+            });
+        }
+
+        // Загрузка графика акции
+        async function loadStockChart(symbol) {
+            try {
+                const response = await fetch(`${API_BASE}/stock/${symbol}/history?days=30`);
+                const history = await response.json();
+
+                const ctx = document.getElementById(`chart-${symbol}`).getContext('2d');
+                const prices = history.map(h => h.price);
+                const labels = history.map((h, i) => i);
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: symbol,
+                            data: prices,
+                            borderColor: prices[prices.length - 1] >= prices[0] ? '#48bb78' : '#f56565',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { display: false },
+                            y: { display: false }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { enabled: false }
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error('Ошибка загрузки графика:', error);
+            }
+        }
+
+        // Показать детальную информацию об акции
+        async function showStockDetail(stock) {
+            const modal = document.getElementById('stock-modal');
+            const title = document.getElementById('stock-modal-title');
+            const content = document.getElementById('stock-modal-content');
+
+            title.textContent = `${stock.name} (${stock.symbol})`;
+
+            // Загружаем детальную историю
+            const historyResponse = await fetch(`${API_BASE}/stock/${stock.symbol}/history?days=365`);
+            const history = await historyResponse.json();
+
+            content.innerHTML = `
+                <div class="stock-info">
+                    <div>Текущая цена: <strong>$${stock.price.toFixed(2)}</strong></div>
+                    <div>Изменение за 24ч: <strong class="${stock.price_change_24h >= 0 ? 'positive-change' : 'negative-change'}">
+                        ${stock.price_change_24h >= 0 ? '+' : ''}${stock.price_change_24h.toFixed(2)}%
+                    </strong></div>
+                    <div>Объем торгов: ${stock.volume.toLocaleString()}</div>
+                    <div>Рыночная капитализация: $${stock.market_cap.toLocaleString()}</div>
+                </div>
+                <div class="stock-chart-large">
+                    <canvas id="detail-chart" width="400" height="200"></canvas>
+                </div>
+            `;
+
+            modal.classList.add('active');
+
+            // Создаем детальный график
+            setTimeout(() => {
+                const ctx = document.getElementById('detail-chart').getContext('2d');
+                const prices = history.map(h => h.price);
+                const labels = history.map((h, i) => {
+                    const date = new Date(h.timestamp);
+                    return date.toLocaleDateString();
+                });
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: `Цена ${stock.symbol}`,
+                            data: prices,
+                            borderColor: '#4c6fff',
+                            backgroundColor: 'rgba(76, 111, 255, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            x: {
+                                display: true,
+                                title: {
+                                    display: true,
+                                    text: 'Дата'
+                                }
+                            },
+                            y: {
+                                display: true,
+                                title: {
+                                    display: true,
+                                    text: 'Цена ($)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }, 100);
+        }
+
+        // Загрузка портфеля
+        function loadPortfolio(portfolio) {
+            const container = document.getElementById('portfolio-container');
+            container.innerHTML = '';
+
+            if (portfolio.length === 0) {
+                container.innerHTML = '<div class="stat-card">Ваш портфель пуст</div>';
+                return;
+            }
+
+            portfolio.forEach(item => {
+                const portfolioElement = document.createElement('div');
+                portfolioElement.className = 'user-stock-card';
+                portfolioElement.innerHTML = `
+                    <div class="user-stock-header">
+                        <div class="stock-name">${item.name} (${item.symbol})</div>
+                        <div class="stock-price">$${item.current_price.toFixed(2)}</div>
+                    </div>
+                    <div class="user-stock-info">
+                        <div class="user-stock-quantity">Количество: ${item.quantity}</div>
+                        <div class="user-stock-value">Стоимость: $${item.total_value.toFixed(2)}</div>
+                    </div>
+                `;
+                container.appendChild(portfolioElement);
+            });
+        }
+
+        // Загрузка таблицы лидеров
+        async function loadLeaderboard() {
+            try {
+                const response = await fetch(`${API_BASE}/leaderboard`);
+                const leaders = await response.json();
+                renderLeaderboard(leaders);
+            } catch (error) {
+                console.error('Ошибка загрузки таблицы лидеров:', error);
+            }
+        }
+
+        function renderLeaderboard(leaders) {
+            const tapsContainer = document.getElementById('leaderboard-taps');
+            const bearsContainer = document.getElementById('leaderboard-bears');
+
+            tapsContainer.innerHTML = '';
+            bearsContainer.innerHTML = '';
+
+            // Рендерим по тапам
+            leaders.taps.forEach((player, index) => {
+                const playerElement = document.createElement('div');
+                playerElement.className = 'leaderboard-item';
+
+                playerElement.innerHTML = `
+                    <div class="leaderboard-rank">${index + 1}</div>
+                    <div class="leaderboard-user">
+                        <div class="leaderboard-name">${player.name}</div>
+                        <div class="leaderboard-value">${player.value.toLocaleString()} тапов</div>
+                    </div>
+                `;
+
+                if (player.user_id === currentUser.id) {
+                    playerElement.style.border = "2px solid var(--accent)";
+                }
+
+                tapsContainer.appendChild(playerElement);
+            });
+
+            // Рендерим по мишкам
+            leaders.bears.forEach((player, index) => {
+                const playerElement = document.createElement('div');
+                playerElement.className = 'leaderboard-item';
+
+                playerElement.innerHTML = `
+                    <div class="leaderboard-rank">${index + 1}</div>
+                    <div class="leaderboard-user">
+                        <div class="leaderboard-name">${player.name}</div>
+                        <div class="leaderboard-value">${player.value} мишек</div>
+                    </div>
+                `;
+
+                if (player.user_id === currentUser.id) {
+                    playerElement.style.border = "2px solid var(--accent)";
+                }
+
+                bearsContainer.appendChild(playerElement);
+            });
+        }
+
+        // Загрузка реферальных данных
+        async function loadReferralData() {
+            try {
+                const response = await fetch(`${API_BASE}/referrals/${currentUser.id}`);
+                const referralData = await response.json();
+                renderReferralInfo(referralData);
+            } catch (error) {
+                console.error('Ошибка загрузки реферальных данных:', error);
+            }
+        }
+
+        function renderReferralInfo(referralData) {
+            document.getElementById('referral-link').textContent = `https://t.me/your_bot?start=ref${currentUser.id}`;
+            document.getElementById('invited-count').textContent = referralData.total_invited;
+            document.getElementById('rewarded-count').textContent = referralData.total_rewarded;
+
+            const friendsList = document.getElementById('friends-list');
+            friendsList.innerHTML = '';
+
+            if (referralData.referrals.length === 0) {
+                friendsList.innerHTML = '<div class="stat-card">У вас пока нет приглашенных друзей</div>';
+                return;
+            }
+
+            referralData.referrals.forEach(friend => {
+                const friendElement = document.createElement('div');
+                friendElement.className = 'friend-card';
+
+                friendElement.innerHTML = `
+                    <div class="friend-avatar">${friend.name.charAt(0)}</div>
+                    <div class="friend-info">
+                        <div class="friend-name">${friend.name}</div>
+                        <div class="friend-status">${friend.rewarded ? 'Награда получена' : 'Активный'}</div>
+                        <div class="friend-progress">
+                            <div class="friend-progress-bar" style="width: ${friend.rewarded ? '100' : '50'}%"></div>
+                        </div>
+                    </div>
+                `;
+
+                friendsList.appendChild(friendElement);
+            });
+        }
+
+        // Загрузка улучшений
+        async function loadUpgrades() {
+            try {
+                const response = await fetch(`${API_BASE}/upgrades`);
+                const upgrades = await response.json();
+                renderUpgrades(upgrades);
+            } catch (error) {
+                console.error('Ошибка загрузки улучшений:', error);
+            }
+        }
+
+        function renderUpgrades(upgrades) {
+            const container = document.getElementById('upgrades-container');
+            container.innerHTML = '';
+
+            upgrades.forEach(upgrade => {
+                const upgradeElement = document.createElement('div');
+                upgradeElement.className = 'upgrade-card';
+                upgradeElement.innerHTML = `
+                    <div class="upgrade-header">
+                        <div class="upgrade-icon">${upgrade.icon}</div>
+                        <div class="upgrade-title">${upgrade.name}</div>
+                    </div>
+                    <div class="upgrade-description">${upgrade.description}</div>
+                    <div class="upgrade-cost">
+                        <div class="cost-item">
+                            <span>💰</span>
+                            <span class="cost-amount">${upgrade.cost}</span>
+                        </div>
+                    </div>
+                `;
+
+                upgradeElement.addEventListener('click', () => buyUpgrade(upgrade.id));
+                container.appendChild(upgradeElement);
+            });
+        }
+
+        // Покупка улучшения
+        async function buyUpgrade(upgradeId) {
+            try {
+                const response = await fetch(`${API_BASE}/buy_upgrade`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: currentUser.id,
+                        upgrade_id: upgradeId
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Улучшение куплено успешно!');
+                    await loadUserData();
+                } else {
+                    showNotification(result.error || 'Ошибка покупки улучшения');
+                }
+            } catch (error) {
+                console.error('Ошибка покупки улучшения:', error);
+                showNotification('Ошибка покупки улучшения');
+            }
+        }
+
+        // Загрузка заданий
+        async function loadTasks() {
+            try {
+                const response = await fetch(`${API_BASE}/tasks/${currentUser.id}`);
+                const tasks = await response.json();
+                renderTasks(tasks);
+            } catch (error) {
+                console.error('Ошибка загрузки заданий:', error);
+            }
+        }
+
+        function renderTasks(tasks) {
+            const container = document.getElementById('tasks-container');
+            container.innerHTML = '';
+
+            tasks.forEach(task => {
+                const taskElement = document.createElement('div');
+                taskElement.className = 'task-card';
+                taskElement.innerHTML = `
+                    <div class="task-header">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-reward">Награда: ${task.reward} 🪙</div>
+                    </div>
+                    <div class="task-description">${task.description}</div>
+                    <div class="task-progress">
+                        <div class="task-progress-bar" style="width: ${(task.current / task.target) * 100}%"></div>
+                    </div>
+                    <div class="task-info">
+                        <span>${task.current}/${task.target}</span>
+                        <span>${Math.round((task.current / task.target) * 100)}%</span>
+                    </div>
+                    <button class="task-claim-btn" ${task.completed ? '' : 'disabled'}>
+                        ${task.completed ? 'Забрать награду' : 'Не выполнено'}
+                    </button>
+                `;
+
+                if (task.completed) {
+                    const claimBtn = taskElement.querySelector('.task-claim-btn');
+                    claimBtn.addEventListener('click', () => claimTask(task.id));
+                }
+
+                container.appendChild(taskElement);
+            });
+        }
+
+        // Забрать награду за задание
+        async function claimTask(taskId) {
+            try {
+                const response = await fetch(`${API_BASE}/claim_task`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: currentUser.id,
+                        task_id: taskId
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Награда получена!');
+                    await loadUserData();
+                } else {
+                    showNotification(result.error || 'Ошибка получения награды');
+                }
+            } catch (error) {
+                console.error('Ошибка получения награды:', error);
+                showNotification('Ошибка получения награды');
+            }
+        }
+
+        // Обновление отображения мишки
+        function updateBearDisplay() {
+            if (!gameState.bear_data) return;
+
+            const bear = gameState.bear_data;
+            document.getElementById('bear-name').textContent = bear.name || "Назвать мишку";
+            document.getElementById('bear-age').textContent = `Возраст: ${bear.age || 0} лет`;
+            document.getElementById('bear-hunger').textContent = `${Math.round(bear.hunger || 100)}%`;
+            document.getElementById('bear-happiness').textContent = `${Math.round(bear.happiness || 100)}%`;
+            document.getElementById('bear-health').textContent = `${Math.round(bear.health || 100)}%`;
+            document.getElementById('bear-energy').textContent = `${Math.round(bear.energy || 100)}%`;
+
+            // Обновляем внешний вид мишки
+            let bearEmoji = "🧸";
+            if (bear.age >= 18) bearEmoji = "🧔";
+            else if (bear.age >= 12) bearEmoji = "👨";
+            else if (bear.age >= 6) bearEmoji = "👦";
+            else if (bear.age >= 3) bearEmoji = "🧒";
+
+            document.getElementById('bear-display').textContent = bearEmoji;
+
+            // Обновляем статус совместного выращивания
+            updateCoopDisplay();
+        }
+
+        function updateCoopDisplay() {
+            const coop = gameState.coop_data || {};
+            const coopStatus = document.getElementById('coop-status');
+            const coopPartner = document.getElementById('coop-partner');
+            const myPromoCode = document.getElementById('my-promo-code');
+
+            myPromoCode.value = coop.promo_code || `COOP${currentUser.id}`;
+
+            if (coop.partner_id) {
+                coopStatus.textContent = 'Вы выращиваете мишку с другом';
+                coopPartner.classList.remove('hidden');
+                document.getElementById('coop-partner-avatar').textContent = coop.partner_name?.charAt(0) || 'Д';
+                document.getElementById('coop-partner-name').textContent = coop.partner_name || 'Друг';
+            } else {
+                coopStatus.textContent = 'У вас нет партнера для совместного выращивания';
+                coopPartner.classList.add('hidden');
+            }
+        }
+
+        // Обработчики событий
+        function setupEventListeners() {
+            // Вкладки
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+
+                    const tabName = this.getAttribute('data-tab');
+                    document.querySelectorAll('[id$="-view"]').forEach(view => {
+                        view.classList.add('hidden');
+                    });
+                    document.getElementById(`${tabName}-view`).classList.remove('hidden');
+
+                    // Загружаем данные для активной вкладки
+                    if (tabName === 'leaderboard') {
+                        loadLeaderboard();
+                    } else if (tabName === 'friends') {
+                        loadReferralData();
+                    }
+                });
+            });
+
+            // Нижняя навигация
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const viewName = this.getAttribute('data-view');
+
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+
+                    document.querySelectorAll('[id$="-view"]').forEach(view => {
+                        view.classList.add('hidden');
+                    });
+
+                    document.getElementById(`${viewName}-view`).classList.remove('hidden');
+
+                    // Активируем соответствующую вкладку
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    const correspondingTab = document.querySelector(`.tab[data-tab="${viewName}"]`);
+                    if (correspondingTab) {
+                        correspondingTab.classList.add('active');
+                    }
+                });
+            });
+
+            // Вкладки лидеров
+            document.querySelectorAll('.leaderboard-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.leaderboard-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+
+                    const leaderboardType = this.getAttribute('data-leaderboard');
+                    document.querySelectorAll('.leaderboard-list').forEach(list => {
+                        list.classList.add('hidden');
+                    });
+                    document.getElementById(`leaderboard-${leaderboardType}`).classList.remove('hidden');
+                });
+            });
+
+            // Закрытие модального окна
+            document.getElementById('stock-modal-close').addEventListener('click', () => {
+                document.getElementById('stock-modal').classList.remove('active');
+            });
+
+            // Кнопка обновления
+            document.getElementById('refresh-btn').addEventListener('click', async () => {
+                await loadUserData();
+                showNotification('Данные обновлены');
+            });
+
+            // Тапалка
+            const exchangeBuilding = document.getElementById('exchange-building');
+            if (exchangeBuilding) {
+                exchangeBuilding.addEventListener('click', handleTap);
+                exchangeBuilding.addEventListener('touchstart', handleTap, { passive: true });
+            }
+
+            // Копирование реферальной ссылки
+            document.getElementById('copy-btn').addEventListener('click', copyReferralLink);
+
+            // Копирование промокода
+            document.getElementById('copy-promo').addEventListener('click', copyPromoCode);
+
+            // Применение промокода
+            document.getElementById('coop-submit').addEventListener('click', applyPromoCode);
+
+            // Редактирование имени мишки
+            document.getElementById('bear-name').addEventListener('click', () => {
+                showBearNameModal();
+            });
+
+            // Заставка
+            document.getElementById('onboarding-next').addEventListener('click', nextOnboardingSlide);
+            document.getElementById('onboarding-prev').addEventListener('click', prevOnboardingSlide);
+        }
+
+        // Обработчик тапов
+        async function handleTap(event) {
+            try {
+                const response = await fetch(`${API_BASE}/tap`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: currentUser.id,
+                        tap_count: 1
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    // Обновляем интерфейс
+                    document.getElementById('total-taps').textContent = result.new_taps;
+                    document.getElementById('coins-count').textContent = result.new_coins;
+
+                    // Показываем анимацию
+                    createTapText(event, `+${result.tap_value || 1}`, 'coin');
+
+                    if (result.apples_earned > 0) {
+                        createTapText(event, `🍎 +${result.apples_earned}`, 'apple');
+                    }
+
+                    // Перезагружаем данные
+                    await loadUserData();
+                }
+            } catch (error) {
+                console.error('Ошибка обработки тапа:', error);
+            }
+        }
+
+        // Вспомогательные функции
+        function createTapText(event, text, type = 'coin') {
+            const tapArea = document.querySelector('.tap-area');
+            if (!tapArea) return;
+
+            const tapText = document.createElement('div');
+            tapText.className = 'tap-text';
+            tapText.textContent = text;
+            tapText.style.color = type === 'coin' ? 'var(--coin)' : 'var(--apple)';
+
+            const rect = tapArea.getBoundingClientRect();
+            let x, y;
+
+            if (event.type.includes('touch')) {
+                x = event.touches[0].clientX - rect.left;
+                y = event.touches[0].clientY - rect.top;
+            } else {
+                x = event.clientX - rect.left;
+                y = event.clientY - rect.top;
+            }
+
+            tapText.style.left = `${x}px`;
+            tapText.style.top = `${y}px`;
+
+            tapArea.appendChild(tapText);
+
+            setTimeout(() => {
+                tapText.remove();
+            }, 1200);
+        }
+
+        function showNotification(message, duration = 3000) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, duration);
+        }
+
+        function copyReferralLink() {
+            const referralLink = document.getElementById('referral-link').textContent;
+            navigator.clipboard.writeText(referralLink).then(() => {
+                const btn = document.getElementById('copy-btn');
+                const originalText = btn.textContent;
+                btn.textContent = 'Скопировано!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+                showNotification('Реферальная ссылка скопирована');
+            });
+        }
+
+        function copyPromoCode() {
+            const promoCode = document.getElementById('my-promo-code').value;
+            navigator.clipboard.writeText(promoCode).then(() => {
+                const btn = document.getElementById('copy-promo');
+                const originalText = btn.textContent;
+                btn.textContent = 'Скопировано!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+                showNotification('Промокод скопирован');
+            });
+        }
+
+        async function applyPromoCode() {
+            const promoCode = document.getElementById('coop-input').value.trim();
+
+            if (!promoCode) {
+                showNotification('Введите промокод');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/apply_promo`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: currentUser.id,
+                        promo_code: promoCode
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Промокод применен успешно!');
+                    await loadUserData();
+                } else {
+                    showNotification(result.error || 'Ошибка применения промокода');
+                }
+            } catch (error) {
+                console.error('Ошибка применения промокода:', error);
+                showNotification('Ошибка применения промокода');
+            }
+        }
+
+        function showBearNameModal() {
+            const modal = document.getElementById('bear-name-modal');
+            const input = document.getElementById('bear-name-input');
+            const cancelBtn = document.getElementById('modal-cancel');
+            const saveBtn = document.getElementById('modal-save');
+
+            input.value = gameState.bear_data?.name || '';
+            modal.classList.add('active');
+
+            cancelBtn.onclick = () => {
+                modal.classList.remove('active');
+            };
+
+            saveBtn.onclick = async () => {
+                const name = input.value.trim();
+                if (name) {
+                    try {
+                        // Сохраняем имя мишки через API
+                        const response = await fetch(`${API_BASE}/update_bear`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                user_id: currentUser.id,
+                                bear_name: name
+                            })
+                        });
+
+                        if (response.ok) {
+                            gameState.bear_data.name = name;
+                            updateBearDisplay();
+                            modal.classList.remove('active');
+                            showNotification(`Мишку назвали: ${name}`);
+                        }
+                    } catch (error) {
+                        console.error('Ошибка сохранения имени:', error);
+                    }
+                }
+            };
+        }
+
+        // Заставка
+        let currentSlide = 0;
+        const totalSlides = 4;
+
+        function nextOnboardingSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateOnboardingSlide();
+            } else {
+                completeOnboarding();
+            }
+        }
+
+        function prevOnboardingSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateOnboardingSlide();
+            }
+        }
+
+        function updateOnboardingSlide() {
+            const slides = document.querySelectorAll('.onboarding-slide');
+            const dots = document.querySelectorAll('.dot');
+            const prevBtn = document.getElementById('onboarding-prev');
+            const nextBtn = document.getElementById('onboarding-next');
+
+            slides.forEach(slide => slide.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+
+            prevBtn.style.visibility = currentSlide === 0 ? 'hidden' : 'visible';
+            nextBtn.textContent = currentSlide === totalSlides - 1 ? 'Начать' : 'Далее';
+        }
+
+        function completeOnboarding() {
+            document.getElementById('onboarding').classList.add('hidden');
+            localStorage.setItem('onboardingCompleted', 'true');
+        }
+
+        function showOnboarding() {
+            document.getElementById('onboarding').classList.remove('hidden');
+            currentSlide = 0;
+            updateOnboardingSlide();
+        }
+
+        // Загрузка данных каждые 30 секунд
+        setInterval(async () => {
+            await loadUserData();
+        }, 30000);
+    </script>
+</body>
+</html>
